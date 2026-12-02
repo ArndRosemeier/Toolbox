@@ -39,17 +39,36 @@ This project is worked from **two harnesses**. The contract is
 2. **Errors must be visible** through the app's one error surface.
 3. **Validate at every boundary.** Machine output is parsed against a schema; a
    validation failure fails the step. It never becomes empty data.
-4. **Centralize, and keep it simple.** When one idea is implemented in more than one
-   place, make it ONE seam and route callers through it. When you touch an
-   already-distributed pattern, folding it is part of the change — unless that is
-   genuinely more expensive than the defect, in which case say so in writing where
-   the next reader will hit it.
+4. **Centralize, enforce canonical seams by construction, and keep it simple.** When
+   one idea is implemented in more than one place, make it ONE seam and route callers
+   through it. When you touch an already-distributed pattern, folding it is part of
+   the change — unless that is genuinely more expensive than the defect, in which
+   case say so in writing where the next reader will hit it. Enforce seams by
+   construction:
+   - **Encapsulate invariant-critical state** behind one canonical handler (private
+     or read-only state; low-level primitives kept internal to the owning module) so
+     bypassing the invariant fails at compile/type check or is structurally
+     impossible. Leave plain DTOs and local UI state unburdened.
+   - **Pointer comments on data structures:** mark invariant-bearing structs,
+     records, classes or schemas with a one-line pointer (`Mutate only via <handler>`).
+   - **Invariant & boundary guard tests:** pair each canonical seam with a fast test
+     proving the invariant and that sibling modules do not reach past the seam into
+     low-level primitives (do not rely solely on syntactic duplicate scans).
 5. **A cross-cutting discovery starts with the seam question, and the answer is
    WRITTEN DOWN.** Every brief and every landing report carries ONE greppable line:
    `COPIES: n→1 — <the seam that now carries it>` when copies were folded, or
    `COPIES: 1 — checked, no duplication (grepped: <what>)` when the change is
    genuinely single-site. A brief without it is incomplete; a landing without it is
    not verified.
+
+## Canonical spine (the one way to do X)
+
+Keep ~5–12 cross-cutting seams here (not an exhaustive helper catalog). Full layer
+map, gotchas and debt live in `docs/ARCHITECTURE.md` (see `SEAM-INDEX.md`).
+
+| If you need to… | Use the ONE seam | Owning module / invariant guard |
+| --- | --- | --- |
+| `<core state transition / invariant>` | `<canonical handler>` | `<module path · guard test>` |
 
 ## Standing rule: critique the instruction
 

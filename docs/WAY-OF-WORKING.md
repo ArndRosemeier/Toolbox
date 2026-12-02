@@ -163,11 +163,28 @@ is a `grep` and the answer is a line, not a paragraph. Vocabulary worth reusing:
 2. **Errors must be visible**, through the app's one error surface.
 3. **Validate at every boundary.** Machine output is parsed with a schema; a
    validation failure fails the step. It never becomes empty data.
-4. **Centralize, and keep it simple.** When one idea is implemented in more than one
-   place, make it ONE seam and route callers through it. When you touch an
-   already-distributed pattern, folding it is part of the change — unless that is
-   genuinely more expensive than the defect, in which case say so in writing where
-   the next reader will hit it.
+4. **Centralize, enforce canonical seams by construction, and keep it simple.** When
+   one idea is implemented in more than one place, make it ONE seam and route callers
+   through it. When you touch an already-distributed pattern, folding it is part of
+   the change — unless that is genuinely more expensive than the defect, in which
+   case say so in writing where the next reader will hit it. Enforce the seam by
+   construction, not convention alone:
+   - **Encapsulate invariant-critical state behind one canonical handler.** Keep
+     underlying fields private or read-only, expose transitions only through the
+     single seam, and keep low-level primitives internal to the owning module so
+     bypassing the invariant is a compile/type error or structurally impossible. Do
+     not over-encapsulate plain DTOs or local UI state — apply this to the small set
+     of invariant-bearing primitives where raw mutation lets bugs slip in.
+   - **Maintain a short Canonical Spine table** in `AGENTS.md` / `docs/ARCHITECTURE.md`
+     (~5–12 cross-cutting *"one way to do X"* seams, not an exhaustive function
+     registry).
+   - **Put one-line pointer comments directly on invariant-bearing data structures**
+     naming the canonical mutator (e.g. `Mutate only via <handler>`), catching
+     contributors at the data model itself.
+   - **Pair each canonical seam with a small invariant & boundary guard test**
+     verifying both the invariant and that sibling modules do not bypass the seam
+     into low-level primitives (complementing, not relying solely on, syntactic
+     duplicate-code scans).
 
 ### 7.2 Critique the instruction
 

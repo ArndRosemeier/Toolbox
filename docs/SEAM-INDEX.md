@@ -31,6 +31,30 @@ Given only the row, a reader should be able to answer: *where is the one place t
 is done, what are the layer boundaries, and what will bite me if I touch it?* If the
 row cannot answer that, it is describing the code instead of indexing it.
 
+## Enforcing "the one way" by construction
+
+An index entry alone relies on convention. For invariant-critical seams, back each
+row with structural enforcement so bypassing the seam is hard or impossible:
+
+- **Encapsulate invariant-critical state behind the canonical handler.** Keep
+  underlying state private or read-only, expose transitions only through the single
+  seam, and keep low-level primitives internal to the owning module so bypassing the
+  invariant is a compile/type error or structurally impossible. Do not
+  over-encapsulate plain DTOs or local UI state — apply this to the small set of
+  invariant-bearing primitives where raw mutation lets bugs slip in.
+- **Put a one-line pointer comment on the data structure.** On invariant-bearing
+  structs, records, classes or schemas, add a doc-comment naming the canonical
+  mutator (e.g. `Mutate only via <handler>`), catching contributors at the exact
+  moment they inspect the data model.
+- **Pair the seam with an invariant & boundary guard test.** Verify both (a) the
+  invariant itself and (b) that sibling modules route through the canonical seam
+  rather than reaching past it into low-level primitives. Syntactic duplicate-code
+  scans miss divergent re-implementations and omitted checks; the guard test closes
+  that gap.
+- **Keep a short Canonical Spine in `AGENTS.md`.** Mirror the ~5–12 highest-leverage
+  cross-cutting seams in a compact routing table in `AGENTS.md`, while this index
+  carries the full layer map, seams, gotchas and debt.
+
 ## Skeleton
 
 Copy into a project as `docs/ARCHITECTURE.md`.
@@ -44,9 +68,9 @@ Copy into a project as `docs/ARCHITECTURE.md`.
 
 ## 2 · The one way to do X
 
-| Seam | The ONE way | Where | Notes |
+| Seam | The ONE way | Where | Guard / notes |
 | --- | --- | --- | --- |
-| <the idea> | `<function/class/module>` | `<file:line>` | <what used to be duplicated, what bites> |
+| `<the idea / invariant>` | `<canonical handler / module>` | `<file:line>` | `<encapsulation, struct pointer, invariant & boundary guard test, what bites>` |
 
 ## 3 · Gotchas
 
@@ -59,7 +83,8 @@ Copy into a project as `docs/ARCHITECTURE.md`.
 
 ## Keeping it honest
 
-The index is prose, so it can lie. Two habits keep it usable: a landing amends it in
-the **same commit**, and the reconciler (see
+The index is prose, so it can lie. Three habits keep it real: a landing amends it in
+the **same commit**, each invariant-critical row is backed by encapsulation plus an
+invariant & boundary guard test (not convention alone), and the reconciler (see
 [`../scaffold/scripts/board.sh`](../scaffold/scripts/board.sh)) checks the claims
-that are mechanically checkable. An index nobody checks becomes decoration.
+that are mechanically checkable. An index nobody enforces becomes decoration.
