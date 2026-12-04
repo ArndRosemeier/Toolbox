@@ -61,6 +61,14 @@ This project is worked from **two harnesses**. The contract is
    genuinely single-site. A brief without it is incomplete; a landing without it is
    not verified.
 
+6. **A fixed set of shaders, looks as data** (projects that render on the GPU; see the shared doc `SHADERS.md`).
+   The project draws with a small named set of shaders, ideally under ten, one per job (surface, ground,
+   blended, depth, sky, post), never one per look. A new thing is a row of the look table, its pictures layers of
+   one array texture, its poses frames of one atlas, its colours palette rows; never a new material and never a
+   material flag (double-sided, alpha test, transparency) that forks a shader. One vertex layout for every draw.
+   A guard bans making materials outside the shader modules, and a slow check fails on a shader outside the set or
+   one built twice. A new shader is the owner's decision, recorded in the ledger with its measurement.
+
 ## Canonical spine (the one way to do X)
 
 Keep ~5–12 cross-cutting seams here (not an exhaustive helper catalog). Full layer

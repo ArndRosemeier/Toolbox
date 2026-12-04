@@ -22,6 +22,7 @@ pattern **and** carries the skeleton you copy into a project.
 | [`DECISION-LEDGER.md`](DECISION-LEDGER.md) | *Why is it like this?* | `docs/DECISION-LEDGER.md` |
 | [`SEAM-INDEX.md`](SEAM-INDEX.md) | *How does the code work, and where is the ONE way to do X?* | `docs/ARCHITECTURE.md` |
 | [`TESTING.md`](TESTING.md) | *What proves this, and what was actually run?* | `docs/TESTING.md` |
+| [`SHADERS.md`](SHADERS.md) | *How many shaders, and how does a new thing get drawn without one?* (projects that render on the GPU) | `docs/SHADERS.md` |
 
 Why these four and not more: docs that **restate behaviour** rot, docs that **record
 decisions** do not. So behaviour lives in a test (the test *is* the statement), and
