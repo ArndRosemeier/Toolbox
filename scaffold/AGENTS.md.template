@@ -84,8 +84,8 @@ This project is worked from **two harnesses**. The contract is
 
 8. **CI test budget: 2 minutes.** The tests CI runs on every push finish within 2 minutes per
    job (installing and compiling don't count), enforced by a runner or step timeout. Slow tests
-   go to their own suite, run only by hand or for a good reason named in its trigger (the files
-   it guards changed). Never raise the budget to fit a test: make it faster or move it.
+   go to their own suite that never starts on its own (no push or path triggers): only by hand.
+   Never raise the budget to fit a test: make it faster or move it.
 
 ## Canonical spine (the one way to do X)
 
