@@ -75,8 +75,12 @@ This project is worked from **two harnesses**. The contract is
    that frame: same camera, same big shapes, only surfaces and small dressing painted in, so the
    target is both reachable and measurable. Keep each reference beside its scene with the prompt and
    the model that made it. Every new shot is judged side by side with its reference, and the set
-   covers everyday views (seeded random player cameras), not only the hero shot. A concept painting
-   from another camera is a mood reference, not a target.
+   covers everyday views (seeded random player cameras), not only the hero shot.
+   Before any of that, before any blockout or rendering code, have the image model draw a few
+   concept views of the scene from its description alone, and write down what they teach about
+   composition (how the big shapes cross the view, what frames the foreground, where the landmark
+   stands). They are inspiration, not a spec and not a target: a paint-over keeps your layout, so
+   only these can show that the layout itself is dull.
 
 ## Canonical spine (the one way to do X)
 
