@@ -69,6 +69,15 @@ This project is worked from **two harnesses**. The contract is
    A guard bans making materials outside the shader modules, and a slow check fails on a shader outside the set or
    one built twice. A new shader is the owner's decision, recorded in the ledger with its measurement.
 
+7. **Never design a 3D scene without a reference** (projects that render 3D scenes). Before a scene,
+   area or level is built or changed, it has a target picture for the exact camera it will be judged
+   from. Make it by blocking the scene out, taking a screenshot, and having an image model paint over
+   that frame: same camera, same big shapes, only surfaces and small dressing painted in, so the
+   target is both reachable and measurable. Keep each reference beside its scene with the prompt and
+   the model that made it. Every new shot is judged side by side with its reference, and the set
+   covers everyday views (seeded random player cameras), not only the hero shot. A concept painting
+   from another camera is a mood reference, not a target.
+
 ## Canonical spine (the one way to do X)
 
 Keep ~5–12 cross-cutting seams here (not an exhaustive helper catalog). Full layer
