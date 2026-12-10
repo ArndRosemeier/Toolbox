@@ -87,6 +87,15 @@ This project is worked from **two harnesses**. The contract is
    go to their own suite that never starts on its own (no push or path triggers): only by hand.
    Never raise the budget to fit a test: make it faster or move it.
 
+9. **Keep the development overview current** (owners who keep one; Toolbox `dev-overview/`). After
+   every merge to main, refresh this project's card on the overview page: hand
+   `dev-overview/collect.mjs` and the page's write to a small helper agent (it is mechanical).
+   Before the merge, update `STATUS.json` in the same pull request when a milestone or health
+   number moved. A thread records its own state on the page when it starts, blocks, is ready to
+   try and ends; adds a "waiting on you" line when it asks the owner something and deletes it when
+   answered; and adds pictures, pages, docs and sound pages it made to the library. Nothing runs
+   on a schedule.
+
 ## Canonical spine (the one way to do X)
 
 Keep ~5–12 cross-cutting seams here (not an exhaustive helper catalog). Full layer
