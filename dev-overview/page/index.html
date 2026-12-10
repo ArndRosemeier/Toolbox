@@ -87,6 +87,13 @@ footer{color:var(--mut);font-size:14px}
 .state{padding:18px;border-radius:14px;background:var(--bg2);color:var(--mut)}
 .wait a{color:var(--ink);text-decoration:none}.wait a:hover{text-decoration:underline}
 .go{font-size:13px;color:var(--sky);white-space:nowrap}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.pic{border:0;padding:0;background:var(--bg2);border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;position:relative;color:var(--mut);font:12px "Hanken Grotesk",sans-serif}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic span{position:absolute;inset:auto 0 0 0;padding:14px 8px 5px;background:linear-gradient(transparent,rgba(5,20,36,.9));color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb{position:fixed;inset:0;background:rgba(3,12,22,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}
+.lb[hidden]{display:none}.lb img{max-width:100%;max-height:calc(100vh - 120px);object-fit:contain;border-radius:8px}
+.lb .bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
@@ -113,6 +120,15 @@ footer{color:var(--mut);font-size:14px}
   </div>
   <div class="lib" id="lib"></div>
 </div></section>
+
+<section class="band" id="pictures"><div class="wrap">
+  <h2>Pictures from the work</h2>
+  <p class="sub" id="picnote">Every picture threads saved in the project's shared folder: concepts, paint-overs, shots, icons.</p>
+  <div class="tools" style="margin-top:14px"><button class="chip" id="picload">Show the pictures</button><div id="picdirs" style="display:flex;flex-wrap:wrap;gap:8px"></div></div>
+  <div class="pics" id="pics"></div>
+  <div class="tools" style="margin-top:14px"><button class="chip" id="picmore" hidden>Show more</button></div>
+</div></section>
+<div class="lb" id="lb" hidden role="dialog" aria-label="Picture"><img id="lbimg" alt=""><div class="bar2"><span id="lbname"></span><button class="chip" id="lbprev">Previous</button><button class="chip" id="lbnext">Next</button><button class="chip" id="lbsave">Save</button><button class="chip" id="lbclose">Close</button></div></div>
 
 <section class="band"><div class="wrap"><footer>
   This page fills itself: after every merge, the merging thread updates the project's card, and threads add a line under "Waiting on you" when they ask you something and clear it when you answer. Nothing runs on a schedule.
@@ -191,6 +207,32 @@ lib();draw();
 
 const fresh=document.getElementById('fresh');
 const timer=setTimeout(()=>{fresh.textContent='The data store did not answer. Open the page on claude.ai while signed in.'},10000);
+// Pictures from the project's shared folder (files capability): read on demand, nothing copied.
+const IMG=/\.(png|jpe?g|webp|gif)$/i,MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif'};
+let PF=null,pics=[],dir='All',shown=48,urls=new Map(),lbi=-1;
+const pv=document.getElementById('pics'),pnote=document.getElementById('picnote'),pdirs=document.getElementById('picdirs'),pmore=document.getElementById('picmore');
+const top=p=>p.split('/')[0];
+const view=()=>dir=='All'?pics:pics.filter(x=>top(x.path)==dir);
+async function blobUrl(path){if(urls.has(path))return urls.get(path);const r=await PF.read(path);const u=URL.createObjectURL(new Blob([r.bytes],{type:MIME[path.split('.').pop().toLowerCase()]||'image/png'}));urls.set(path,u);return u}
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;io.unobserve(e.target);const b=e.target;blobUrl(b.dataset.p).then(u=>{const i=document.createElement('img');i.alt='';i.src=u;b.prepend(i)}).catch(()=>{b.querySelector('span').textContent+=' (could not read)'})}},{rootMargin:'300px'});
+function drawPics(){const v=view();pv.innerHTML='';v.slice(0,shown).forEach((x,i)=>{const b=document.createElement('button');b.className='pic';b.dataset.p=x.path;b.dataset.i=i;const sp=document.createElement('span');sp.textContent=x.path.split('/').slice(-2).join('/');b.append(sp);pv.append(b);io.observe(b)});pmore.hidden=v.length<=shown;pnote.textContent=`${v.length} pictures${dir=='All'?' in '+new Set(pics.map(x=>top(x.path))).size+' folders':' in '+dir}, newest first.`}
+function drawDirs(){const c={};pics.forEach(x=>c[top(x.path)]=(c[top(x.path)]||0)+1);const ds=['All',...[...new Set(pics.map(x=>top(x.path)))]];pdirs.innerHTML=ds.map(d=>`<button class="chip" data-d="${esc(d)}" aria-pressed="${d==dir}">${esc(d)} ${d=='All'?pics.length:c[d]}</button>`).join('')}
+pdirs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;shown=48;drawDirs();drawPics()});
+pmore.onclick=()=>{shown+=96;drawPics()};
+async function openLb(i){const v=view();if(i<0||i>=v.length)return;lbi=i;const x=v[i];document.getElementById('lb').hidden=false;document.getElementById('lbname').textContent=x.path;const im=document.getElementById('lbimg');im.removeAttribute('src');im.src=await blobUrl(x.path)}
+pv.addEventListener('click',e=>{const b=e.target.closest('.pic');if(b)openLb(+b.dataset.i)});
+document.getElementById('lbclose').onclick=()=>{document.getElementById('lb').hidden=true};
+document.getElementById('lbprev').onclick=()=>openLb(lbi-1);document.getElementById('lbnext').onclick=()=>openLb(lbi+1);
+document.getElementById('lbsave').onclick=()=>{const x=view()[lbi];if(x)PF.download(x.path).catch(()=>{})};
+document.addEventListener('keydown',e=>{if(document.getElementById('lb').hidden)return;if(e.key=='Escape')document.getElementById('lb').hidden=true;if(e.key=='ArrowLeft')openLb(lbi-1);if(e.key=='ArrowRight')openLb(lbi+1)});
+document.getElementById('picload').onclick=async()=>{
+ const btn=document.getElementById('picload');btn.disabled=true;pnote.textContent='Listing the shared folder…';
+ try{PF=await claude.use('files');if(!PF){pnote.textContent='The shared folder is not available in this view. Open the page on claude.ai while signed in.';btn.disabled=false;return}
+  let cur,all=[];do{const r=await PF.list({recursive:true,cursor:cur});all=all.concat(r.entries);cur=r.cursor;pnote.textContent=`Listing the shared folder… ${all.length} files`}while(cur);
+  pics=all.filter(e=>!e.isDirectory&&IMG.test(e.path)).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')||a.path.localeCompare(b.path));
+  btn.hidden=true;drawDirs();drawPics();
+ }catch(err){btn.disabled=false;pnote.textContent=err&&err.code=='not_granted'?'Access to the shared folder was not allowed.':'Could not list the shared folder: '+(err&&(err.message||err.code)||err)}
+};
 claude.use('desktop').then(async d=>{try{const b=document.getElementById('inst');const st=d&&d.install?await d.install.state():null;
  if(st=='available'){b.hidden=false;b.onclick=()=>d.install.request().catch(()=>{})}
  else if(st=='installed'&&d.install.open){b.hidden=false;b.textContent='Open the desktop app';b.onclick=()=>d.install.open()}}catch(e){}});
