@@ -13,7 +13,7 @@ a merge to its main branch, and threads add or clear their own lines when someth
 
 | File | What it is |
 | --- | --- |
-| `page/index.html`, `page/img/` | The page. Publish both as one artifact, then declare `{db:{}, user:{}, desktop:{}}`. |
+| `page/index.html`, `page/img/` | The page. Publish both as one artifact, then declare `{db:{}, user:{}, desktop:{}, files:{project:"<Claude Code project id>"}}`. `files` feeds "Pictures from the work": every picture in that project's shared folder, read on demand (nothing copied). Leave it out where there is no project. |
 | `page/img/README.md` | The prompts that made the background pictures (Meta Muse via OpenRouter). |
 | `collect.mjs` | Gathers one repo's card from GitHub with the `gh` CLI and prints the document to write. |
 
