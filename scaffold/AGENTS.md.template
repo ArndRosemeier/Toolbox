@@ -87,6 +87,9 @@ This project is worked from **two harnesses**. The contract is
    go to their own suite that never starts on its own (no push or path triggers): only by hand.
    Never raise the budget to fit a test: make it faster or move it.
 
+9. **After each merge, refresh the development overview** (owners who keep one): Toolbox
+   `dev-overview/README.md`.
+
 ## Canonical spine (the one way to do X)
 
 Keep ~5–12 cross-cutting seams here (not an exhaustive helper catalog). Full layer

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Development overview</title>
+<link rel="artifact-thumbnail" href="img/thumb.jpg">
+<meta name="claude:search" content="A personal development overview across several software projects: versions on main, recent merges on a timeline, CI state against a test budget, what waits on the owner, health numbers and milestones, plus a searchable library of pictures, pages and documents made during development. Dark deep-blue control board with project lanes, like a release dashboard or studio status board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm studio status board, a glance tells what changed and what waits on me.
+IDEA: an atlas plate of one person's workshop: every project a lane on a shared time axis.
+PICTURE: merge timeline, one lane per project, dots for merges over the last 7 days.
+COLOUR and TYPE: deep sea ground, sky blue lines, white text, signal pink only for "waits on you"; Hanken Grotesk.
+LAYOUT: strip 1 waits + timeline, strip 2 project cards, strip 3 library.
+*/
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f50;--line:#1d4669;--ink:#f4f8fc;--mut:#a9c3da;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#7fe0b4;--warn:#ffd27a}
+:root[data-theme=light]{color-scheme:light;--bg:#0a2540}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 8px;text-wrap:balance}
+h2{font-weight:600;font-size:24px;margin:0 0 14px}
+.sub{color:var(--mut);margin:0}
+.note{display:inline-block;margin-top:10px;font-size:13px;color:var(--mut)}
+.sample{display:inline-block;margin-top:10px;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;margin-top:28px}
+.waits{background:var(--bg2);border-radius:14px;padding:18px 18px 8px}
+.waits h2{color:var(--pink);font-size:20px}
+.wait{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.wait b{font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:8px}
+.wait small{grid-column:2;color:var(--mut);font-size:13px}
+.fig{position:relative;min-height:340px;background:var(--bg2);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cards{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
+.card{background:var(--bg2);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card h3{margin:0;font-size:20px;font-weight:600}
+.ver{font-size:28px;font-weight:300;white-space:nowrap}
+.meta{color:var(--mut);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.row span:last-child{white-space:nowrap;text-align:right}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky)}
+.pill{font-size:13px;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.ok{background:#174a3c;color:var(--ok)}.bad{background:#5a1a33;color:var(--pink)}.run{background:#4b3d14;color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.stat b{display:block;font-size:18px;font-weight:600;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mut)}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;color:var(--sky);font-size:14px;min-height:32px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+details li{margin-bottom:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.tools input{flex:1 1 220px;font:16px "Hanken Grotesk",sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);min-height:44px}
+.chip{font:14px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.tile{background:var(--bg2);border-radius:12px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.thumb{aspect-ratio:16/10;display:grid;place-items:center}
+.thumb svg{width:100%;height:100%}
+.tile div.t{padding:10px 12px 12px}
+.tile b{display:block;font-weight:600;line-height:1.3}
+.tile span{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);padding:24px 0}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.mdot{animation:pop .6s ease-out both}@keyframes pop{from{opacity:0;transform:scale(.2)}}}
+.hero{background:linear-gradient(180deg,rgba(10,37,64,.1),rgba(10,37,64,.85) 95%),url(img/hero.webp) center top/cover no-repeat}
+.projband{background:linear-gradient(90deg,rgba(10,37,64,.75),rgba(10,37,64,.35) 50%,rgba(10,37,64,.75)),url(img/projects.webp) center/cover}
+.libband{background:linear-gradient(180deg,rgba(7,28,49,.3),rgba(7,28,49,.7)),url(img/library.webp) center/cover}
+.card,.waits,.fig,.tile{backdrop-filter:blur(3px)}
+.card{background:rgba(15,47,80,.88)}
+.th{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;font-size:14px;text-decoration:none;color:var(--ink);min-height:36px;border-bottom:1px solid var(--line)}
+.th:hover b{text-decoration:underline}
+.th b{font-weight:400}
+.th em{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
+.sd{width:8px;height:8px;border-radius:50%}
+.s-working{background:var(--sky)}.s-blocked{background:var(--pink)}.s-review_ready{background:var(--warn)}.s-done{background:#56708a}
+.state{padding:18px;border-radius:14px;background:var(--bg2);color:var(--mut)}
+.wait a{color:var(--ink);text-decoration:none}.wait a:hover{text-decoration:underline}
+.go{font-size:13px;color:var(--sky);white-space:nowrap}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <h1 id="title">Development overview</h1>
+  <p class="sub" id="fresh">Loading the latest state…</p>
+  <button class="chip" id="inst" hidden style="margin-top:12px">Install as a desktop app</button>
+  <div class="top">
+    <aside class="waits" aria-label="Waiting on you"><h2>Waiting on you</h2><div id="waits"><p class="meta">Nothing yet.</p></div></aside>
+    <div><div class="fig" id="tl" role="img" aria-label="Merges per project over the last seven days"><svg id="tls"></svg></div></div>
+  </div>
+</div></section>
+
+<section class="band projband"><div class="wrap">
+  <h2>Projects</h2>
+  <div class="cards" id="cards"><p class="state">No project has reported yet. After the next merge in a project, its card appears here.</p></div>
+</div></section>
+
+<section class="band libband"><div class="wrap">
+  <h2>Library: media and docs from the work</h2>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search titles and projects" aria-label="Search the library">
+    <div id="kinds" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+  </div>
+  <div class="lib" id="lib"></div>
+</div></section>
+
+<section class="band"><div class="wrap"><footer>
+  This page fills itself: after every merge, the merging thread updates the project's card, and threads add a line under "Waiting on you" when they ask you something and clear it when you answer. Nothing runs on a schedule.
+</footer></div></section>
+
+<script>
+{
+const PAL=['#ff9e6b','#8fd3ff','#c7a6ff','#7fe0b4','#ffd27a','#f4f8fc','#ff8fc7','#9fe870','#ffb4a2','#6fd6d0'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>typeof u=='string'&&u.startsWith('https://')?esc(u):'';
+const ago=iso=>{const t=Date.parse(iso);if(!t)return '';const m=Math.max(0,(Date.now()-t)/6e4);if(m<1)return 'now';if(m<60)return Math.round(m)+' min';if(m<1440)return Math.round(m/60)+' h';const d=Math.round(m/1440);return d+(d==1?' day':' days')};
+const S={projects:[],threads:[],waits:[],library:[]};
+const color=id=>{const ids=S.projects.map(p=>p.id).sort();const i=ids.indexOf(id);return PAL[(i<0?ids.length:i)%PAL.length]};
+const pname=id=>(S.projects.find(p=>p.id==id)||{}).name||id;
+const order={blocked:0,review_ready:1,working:2,done:3},stName={working:'working',blocked:'needs you',review_ready:'ready to try',done:'done'};
+const ciLabel={green:['ok','green'],running:['run','running'],red:['bad','red'],none:['ok','no CI']};
+
+function head(){
+ const today=S.projects.filter(p=>Date.now()-Date.parse(p.movedAt)<864e5);
+ const parts=today.slice(0,3).map(p=>`${p.name} moved to ${p.version}`);
+ const n=S.waits.length;
+ const w=n==0?'nothing waits on you':n==1?'one thing waits on you':`${n} things wait on you`;
+ document.getElementById('title').textContent=parts.length?`${parts.join(', ')} today; ${w}`:`Quiet day; ${w}`;
+ const last=S.projects.slice().sort((a,b)=>Date.parse(b.movedAt)-Date.parse(a.movedAt))[0];
+ const red=S.projects.filter(p=>p.ci&&p.ci.state=='red').map(p=>p.name);
+ document.getElementById('fresh').textContent=(last?`Last change: ${last.name} ${ago(last.movedAt)} ago. `:'')+`${S.projects.length} projects, `+(red.length?`red on main: ${red.join(', ')}.`:'every one green on main.');
+}
+function waits(){
+ const el=document.getElementById('waits');
+ if(!S.waits.length){el.innerHTML='<p class="meta">Nothing. Every thread can go on without you.</p>';return}
+ el.innerHTML=S.waits.slice().sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).map(w=>`<div class="wait"><span class="dot" style="background:${color(w.project)}"></span><div>${url(w.url)?`<a href="${url(w.url)}"><b>${esc(w.title)}</b></a>`:`<b>${esc(w.title)}</b>`} <span class="meta" style="white-space:nowrap">· ${esc(pname(w.project))} · ${ago(w.at)}</span></div><small>${esc(w.detail)}${url(w.url)?` · <a class="go" href="${url(w.url)}">open thread</a>`:''}</small></div>`).join('');
+}
+function cards(){
+ if(!S.projects.length)return;
+ const ps=S.projects.slice().sort((a,b)=>Date.parse(b.movedAt)-Date.parse(a.movedAt));
+ document.getElementById('cards').innerHTML=ps.map(p=>{const ci=p.ci||{state:'none'};const [c,l]=ciLabel[ci.state]||ciLabel.none;const col=color(p.id);
+  const t=S.threads.filter(x=>x.project==p.id).sort((a,b)=>(order[a.state]??9)-(order[b.state]??9)||Date.parse(b.at)-Date.parse(a.at));const act=t.filter(x=>x.state!='done').length;
+  const budget=p.budgetSeconds||120,ts=p.testSeconds;
+  const ciTxt=`CI ${l}${ci.seconds?' · '+Math.floor(ci.seconds/60)+':'+String(ci.seconds%60).padStart(2,'0'):''}`;
+  return `<article class="card" style="border-top:3px solid ${col}">
+<header><h3>${url(p.repo)?`<a href="${url(p.repo)}" style="color:inherit;text-decoration:none">${esc(p.name)}</a>`:esc(p.name)}</h3><span class="ver">${esc(p.version)}</span></header>
+<div class="row meta"><span>main moved ${ago(p.movedAt)} ago</span>${url(ci.url)?`<a class="pill ${c}" href="${url(ci.url)}" style="text-decoration:none">${ciTxt}</a>`:`<span class="pill ${c}">${ciTxt}</span>`}</div>
+${Number.isFinite(ts)?`<div class="row"><span>Test time against the ${Math.round(budget/60*10)/10} min budget</span><span>${ts} s</span></div><div class="bar"><i style="width:${Math.min(100,ts/budget*100)}%;background:${ts>budget*.85?'var(--pink)':'var(--sky)'}"></i></div>`:''}
+${(p.stats||[]).length?`<div class="stats">${p.stats.map(s=>`<div class="stat"><b>${esc(s[1])}</b><span>${esc(s[0])}</span></div>`).join('')}</div>`:''}
+<div class="row"><span>${p.milestone?`${esc(p.milestone.name)}: ${+p.milestone.done} of ${+p.milestone.total}`:''}</span><span>${(p.openPrs||[]).length} open PR${(p.openPrs||[]).length==1?'':'s'}</span></div>
+${p.milestone?`<div class="bar"><i style="width:${Math.min(100,p.milestone.done/p.milestone.total*100)}%;background:${col}"></i></div>`:''}
+<details><summary>Threads: ${act} active, ${t.length-act} done</summary>${t.length?t.filter((x,i)=>x.state!='done'||i<act+8).map(x=>`<a class="th" ${url(x.url)?`href="${url(x.url)}"`:''}><span class="sd s-${esc(x.state)}"></span><b>${esc(x.title)}</b><em>${stName[x.state]||esc(x.state)} · ${ago(x.at)}</em></a>`).join('')+(t.length-act>8?`<p class="meta">and ${t.length-act-8} older finished threads</p>`:''):'<p class="meta">None recorded.</p>'}</details>
+<details><summary>Latest changes</summary>${(p.changes||[]).length?`<ul>${p.changes.map(ch=>`<li><b>${esc(ch.version)}</b> ${esc(ch.lines.join(' '))}</li>`).join('')}</ul>`:`<ul>${(p.merges||[]).slice(0,4).map(m=>`<li>${esc(m.title)}</li>`).join('')}</ul>`}</details></article>`}).join('');
+}
+const s=document.getElementById('tls');
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const ps=S.projects.slice().sort((a,b)=>Date.parse(b.movedAt)-Date.parse(a.movedAt));
+ if(!ps.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#a9c3da" font-size="15">Merges appear here as projects report</text>`;return}
+ const L=W<520?78:120,R=16,T=20,B=34,lh=(H-T-B)/ps.length,days=7,now=Date.now(),span=days*864e5;
+ const x=t=>L+(W-L-R)*(1-(now-t)/span);
+ let g='';
+ for(let d=0;d<=days;d++){const X=L+(W-L-R)*(d/days);g+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${H-B}" stroke="#1d4669"/>`;if(d<days&&(W>=520||d%2==0))g+=`<text x="${X+4}" y="${H-12}" fill="#a9c3da" font-size="13">${d==days-1?'today':(days-1-d)+'d ago'}</text>`}
+ ps.forEach((p,i)=>{const Y=T+lh*i+lh/2,col=color(p.id);g+=`<text x="10" y="${Y+5}" fill="${col}" font-size="14" font-weight="600">${esc(W<520?p.name.slice(0,8):p.name)}</text><line x1="${L}" x2="${W-R}" y1="${Y}" y2="${Y}" stroke="#1d4669" stroke-dasharray="2 4"/>`;
+  const named=new Map((p.merges||[]).map(m=>[Math.round(Date.parse(m.at)/1000),m.title]));
+  (p.mergeTimes||[]).forEach((u,j)=>{const t=u*1000;if(!(now-t<span))return;g+=`<circle class="mdot" style="animation-delay:${j*20}ms;transform-origin:${x(t)}px ${Y}px" cx="${x(t)}" cy="${Y}" r="${lh<24?4:6}" fill="${col}" stroke="#0a2540" stroke-width="2"><title>${esc(p.name)}${named.has(u)?': '+esc(named.get(u)):''}</title></circle>`})});
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const kinds=['All','Pictures','Pages','Docs','Sounds'];let kind='All';
+const kb=document.getElementById('kinds'),q=document.getElementById('q');
+kb.innerHTML=kinds.map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k==kind}">${k}</button>`).join('');
+const glyph={Pictures:'<rect x="40" y="30" width="80" height="50" rx="4" fill="none" stroke="#fff" stroke-width="3"/><path d="M44 76l24-24 16 14 12-10 20 20" fill="none" stroke="#fff" stroke-width="3"/>',Pages:'<rect x="50" y="22" width="60" height="66" rx="4" fill="none" stroke="#fff" stroke-width="3"/><path d="M60 40h40M60 52h40M60 64h28" stroke="#fff" stroke-width="3"/>',Docs:'<path d="M55 22h36l14 14v52H55z" fill="none" stroke="#fff" stroke-width="3"/><path d="M64 50h32M64 62h32M64 74h20" stroke="#fff" stroke-width="3"/>',Sounds:'<path d="M50 70V40m14 40V30m14 46V36m14 30V44m14 18V48" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'};
+function lib(){const t=q.value.trim().toLowerCase();const items=S.library.filter(i=>(kind=='All'||i.kind==kind)&&(!t||(i.title+' '+pname(i.project)).toLowerCase().includes(t))).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ document.getElementById('lib').innerHTML=items.length?items.map(i=>`<a class="tile" ${url(i.url)?`href="${url(i.url)}"`:''}><div class="thumb" style="background:linear-gradient(135deg,${color(i.project)}55,#0a2540)"><svg viewBox="0 0 160 110">${glyph[i.kind]||glyph.Pages}</svg></div><div class="t"><b>${esc(i.title)}</b><span>${esc(pname(i.project))} · ${esc(i.kind)} · ${new Date(i.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></div></a>`).join(''):`<p class="empty">${S.library.length?'Nothing matches. Try another word or kind.':'Nothing in the library yet. Threads add pictures, pages and docs here as they make them.'}</p>`}
+kb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.k;kb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==kind));lib()});
+q.addEventListener('input',lib);
+function all(){head();waits();cards();draw();lib()}
+lib();draw();
+
+const fresh=document.getElementById('fresh');
+const timer=setTimeout(()=>{fresh.textContent='The data store did not answer. Open the page on claude.ai while signed in.'},10000);
+claude.use('desktop').then(async d=>{try{const b=document.getElementById('inst');const st=d&&d.install?await d.install.state():null;
+ if(st=='available'){b.hidden=false;b.onclick=()=>d.install.request().catch(()=>{})}
+ else if(st=='installed'&&d.install.open){b.hidden=false;b.textContent='Open the desktop app';b.onclick=()=>d.install.open()}}catch(e){}});
+claude.use('db').then(db=>{
+ if(!db){clearTimeout(timer);fresh.textContent='The data store is not available in this view. Open the page on claude.ai while signed in.';return}
+ for(const c of ['projects','threads','waits','library']){
+  db.collection(c).onSnapshot(snap=>{clearTimeout(timer);S[c]=snap.docs.map(d=>({id:d.id,...d.data()}));all()},err=>{clearTimeout(timer);fresh.textContent='Could not read '+c+': '+(err&&err.message||err)});
+ }
+});
+}
+</script>
+</body>
+</html>
