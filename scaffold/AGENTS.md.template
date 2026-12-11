@@ -81,6 +81,13 @@ This project is worked from **two harnesses**. The contract is
    composition (how the big shapes cross the view, what frames the foreground, where the landmark
    stands). They are inspiration, not a spec and not a target: a paint-over keeps your layout, so
    only these can show that the layout itself is dull.
+   Almost nothing is smooth (Arnd, 2026-12-11). Rock, earth, walls, floors, wood, bark, cloth and
+   metal are broken up at every scale: chips, cracks, grain, joints, wear, stains, and small things
+   lying about. A smooth surface or a bare floor is an exception, kept on purpose for things that
+   really are smooth (polished stone, glass, still water, a magic surface). When a shot looks clean
+   beside its reference, the missing detail is the work list: relief in the shape, a texture set
+   with a normal map, and dressing and clutter placed by rules. A reference usually holds many times
+   the detail of a first pass, so look for it, count it, and close the gap.
 
 8. **CI test budget: 2 minutes.** The tests CI runs on every push finish within 2 minutes per
    job (installing and compiling don't count), enforced by a runner or step timeout. Slow tests
