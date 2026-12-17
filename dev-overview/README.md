@@ -1,7 +1,7 @@
 # Development overview
 
 One private page that shows every project of one person: version on main, merges on a
-seven-day timeline, CI, open pull requests, threads (what needs the owner first), what waits on
+seven-day timeline, CI (where a repo still runs checks on GitHub; tests run before the merge since 2026-12-17), open pull requests, threads (what needs the owner first), what waits on
 the owner, health numbers and milestones, and a library of the pictures, pages, docs and sounds
 made along the way.
 

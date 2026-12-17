@@ -69,13 +69,15 @@ export function checkStatus(s) {
   return s;
 }
 
-/** CI on the newest commit that has runs: one state for all its workflows, and the longest run. */
-export function ciSummary(runs) {
-  if (!runs.length) return { state: 'none' };
-  const sha = runs[0].head_sha;
-  // Deploys and releases are not checks: leave them out of the state and the time.
-  const mine = runs.filter((r) => r.head_sha === sha && r.event !== 'workflow_dispatch' && !/pages|deploy|release|publish/i.test(r.name));
-  const use = mine.length ? mine : [runs[0]];
+/**
+ * CI on main's head commit: one state for all its workflows, and the longest run. Since
+ * 2026-12-17 the tests run before the merge, not on GitHub, so a head without check runs is
+ * 'none' (an older commit's runs would show a state that is no longer true).
+ */
+export function ciSummary(runs, headSha = runs[0] && runs[0].head_sha) {
+  // Deploys, releases and runs started by hand are not the check of a push: leave them out.
+  const use = runs.filter((r) => r.head_sha === headSha && r.event !== 'workflow_dispatch' && !/pages|deploy|release|publish/i.test(r.name));
+  if (!use.length) return { state: 'none' };
   let state = 'green';
   if (use.some((r) => r.status !== 'completed')) state = 'running';
   else if (use.some((r) => !['success', 'skipped', 'neutral'].includes(r.conclusion))) state = 'red';
@@ -135,7 +137,7 @@ export function collect(repo, { name, days = 7 } = {}) {
       repo: info.html_url,
       version: version || ref,
       movedAt: last ? last.commit.committer.date : null,
-      ci: ciSummary(runs),
+      ci: ciSummary(runs, last && last.sha),
       testSeconds: status.testSeconds ?? null,
       budgetSeconds: status.budgetSeconds ?? 120,
       stats: status.stats || [],
