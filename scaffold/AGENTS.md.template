@@ -89,10 +89,10 @@ This project is worked from **two harnesses**. The contract is
    with a normal map, and dressing and clutter placed by rules. A reference usually holds many times
    the detail of a first pass, so look for it, count it, and close the gap.
 
-8. **CI test budget: 2 minutes.** The tests CI runs on every push finish within 2 minutes per
-   job (installing and compiling don't count), enforced by a runner or step timeout. Slow tests
-   go to their own suite that never starts on its own (no push or path triggers): only by hand.
-   Never raise the budget to fit a test: make it faster or move it.
+8. **Tests run where the work is done, not on GitHub** (2026-12-17). One check command (e.g.
+   `tools/check.py`: format, lints, fast tests) is green before every merge to main; workflows
+   only deploy, release or run by hand. Fast tests: 2 minutes in all; slow tests in their own
+   suite, by hand. Never raise a budget to fit a test.
 
 9. **After each merge, refresh the development overview** (owners who keep one): Toolbox
    `dev-overview/README.md`.

@@ -31,6 +31,9 @@ test('dev-overview: CI state from the newest commit, deploys left out', () => {
   assert.equal(ciSummary([run({ status: 'in_progress', conclusion: null })]).state, 'running');
   assert.equal(ciSummary([run({ conclusion: 'failure' }), run({ head_sha: 'b', conclusion: 'failure' })]).state, 'red');
   assert.equal(ciSummary([run({}), run({ head_sha: 'b', conclusion: 'failure' })]).state, 'green');
+  // Tests run before the merge: a head with no check runs (only a deploy) shows none, not an old state.
+  assert.equal(ciSummary([run({ head_sha: 'b' })], 'a').state, 'none');
+  assert.equal(ciSummary([run({ name: 'Pages' })], 'a').state, 'none');
 });
 
 test('dev-overview: main history follows first parents; merge commits show the PR title', () => {
