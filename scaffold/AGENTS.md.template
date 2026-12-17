@@ -92,10 +92,17 @@ This project is worked from **two harnesses**. The contract is
 8. **Tests run where the work is done, not on GitHub** (2026-12-17). One check command (e.g.
    `tools/check.py`: format, lints, fast tests) is green before every merge to main; workflows
    only deploy, release or run by hand. Fast tests: 2 minutes in all; slow tests in their own
-   suite, by hand. Never raise a budget to fit a test.
+   suite, by hand (who may start one: rule 10). Never raise a budget to fit a test.
 
 9. **After each merge, refresh the development overview** (owners who keep one): Toolbox
    `dev-overview/README.md`.
+
+10. **Merge when the work is ready; don't ask** (2026-12-17). Once the check command is
+    green on the branch with main merged in, merge it to main yourself. Never ask the owner
+    whether to merge, and never wait for a review: going back to an earlier version is cheap,
+    and the owner tries things out on main. Runs in an agent cloud (a slow suite, a verify
+    run, a long build) need no go-ahead when you expect them to finish within 30 minutes;
+    ask first only for longer ones, and for runs on the owner's own machines.
 
 ## Canonical spine (the one way to do X)
 
