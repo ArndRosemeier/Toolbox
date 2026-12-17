@@ -42,7 +42,7 @@ This project is worked from **two harnesses**. The contract is
 4. **Centralize, enforce canonical seams by construction, and keep it simple.** When
    one idea is implemented in more than one place, make it ONE seam and route callers
    through it. When you touch an already-distributed pattern, folding it is part of
-   the change — unless that is genuinely more expensive than the defect, in which
+   the change — unless that is more expensive than the defect, in which
    case say so in writing where the next reader will hit it. Enforce seams by
    construction:
    - **Encapsulate invariant-critical state** behind one canonical handler (private
@@ -61,48 +61,41 @@ This project is worked from **two harnesses**. The contract is
    genuinely single-site. A brief without it is incomplete; a landing without it is
    not verified.
 
-6. **A fixed set of shaders, looks as data** (projects that render on the GPU; see the shared doc `SHADERS.md`).
-   The project draws with a small named set of shaders, ideally under ten, one per job (surface, ground,
-   blended, depth, sky, post), never one per look. A new thing is a row of the look table, its pictures layers of
-   one array texture, its poses frames of one atlas, its colours palette rows; never a new material and never a
-   material flag (double-sided, alpha test, transparency) that forks a shader. One vertex layout for every draw.
-   A guard bans making materials outside the shader modules, and a slow check fails on a shader outside the set or
-   one built twice. A new shader is the owner's decision, recorded in the ledger with its measurement.
+6. **A fixed set of shaders, looks as data** (GPU projects; shared doc `SHADERS.md`).
+   A small named set, ideally under ten, one per job (surface, ground, blended, depth, sky, post),
+   never one per look. A new thing is a row of the look table (pictures: layers of one array
+   texture; poses: frames of one atlas; colours: palette rows), never a new material or a material
+   flag that forks a shader. One vertex layout for every draw. A guard bans materials outside the
+   shader modules; a slow check fails on a shader outside the set or built twice. A new shader is
+   the owner's decision, recorded in the ledger with its measurement.
 
-7. **Never design a 3D scene without a reference** (projects that render 3D scenes). Before a scene,
-   area or level is built or changed, it has a target picture for the exact camera it will be judged
-   from. Make it by blocking the scene out, taking a screenshot, and having an image model paint over
-   that frame: same camera, same big shapes, only surfaces and small dressing painted in, so the
-   target is both reachable and measurable. Keep each reference beside its scene with the prompt and
-   the model that made it. Every new shot is judged side by side with its reference, and the set
-   covers everyday views (seeded random player cameras), not only the hero shot.
-   Before any of that, before any blockout or rendering code, have the image model draw a few
-   concept views of the scene from its description alone, and write down what they teach about
-   composition (how the big shapes cross the view, what frames the foreground, where the landmark
-   stands). They are inspiration, not a spec and not a target: a paint-over keeps your layout, so
-   only these can show that the layout itself is dull.
-   Almost nothing is smooth (Arnd, 2026-12-11). Rock, earth, walls, floors, wood, bark, cloth and
-   metal are broken up at every scale: chips, cracks, grain, joints, wear, stains, and small things
-   lying about. A smooth surface or a bare floor is an exception, kept on purpose for things that
-   really are smooth (polished stone, glass, still water, a magic surface). When a shot looks clean
-   beside its reference, the missing detail is the work list: relief in the shape, a texture set
-   with a normal map, and dressing and clutter placed by rules. A reference usually holds many times
-   the detail of a first pass, so look for it, count it, and close the gap.
+7. **Never design a 3D scene without a reference** (3D projects). First, before
+   any blockout or rendering code, have an image model draw a few concept views from the description
+   alone and write down what they teach about composition. They are inspiration, not a target:
+   a paint-over keeps your layout, so only these can show the layout is dull. Then block the scene out, screenshot
+   it, and have the model paint over that frame (same camera and big shapes, only surfaces and
+   dressing painted in): the target, reachable and measurable. Keep each reference beside its scene
+   with its prompt and model; judge every new shot side by side with it, for everyday views (seeded
+   random player cameras) as well as the hero shot.
+   Almost nothing is smooth (Arnd, 2026-12-11): rock, earth, walls, floors, wood, bark, cloth and
+   metal show chips, cracks, grain, wear, stains and clutter at every scale. Smooth is a deliberate exception (polished stone, glass, still water, magic).
+   When a shot looks clean beside its reference, the missing detail is the work list: relief in the
+   shape, textures with normal maps, dressing placed by rules. A reference holds many times the
+   detail of a first pass: count it, close the gap.
 
 8. **Tests run where the work is done, not on GitHub** (2026-12-17). One check command (e.g.
    `tools/check.py`: format, lints, fast tests) is green before every merge to main; workflows
    only deploy, release or run by hand. Fast tests: 2 minutes in all; slow tests in their own
-   suite, by hand (who may start one: rule 10). Never raise a budget to fit a test.
+   suite, by hand (see rule 10). Never raise a budget to fit a test.
 
 9. **After each merge, refresh the development overview** (owners who keep one): Toolbox
    `dev-overview/README.md`.
 
-10. **Merge when the work is ready; don't ask** (2026-12-17). Once the check command is
-    green on the branch with main merged in, merge it to main yourself. Never ask the owner
-    whether to merge, and never wait for a review: going back to an earlier version is cheap,
-    and the owner tries things out on main. Runs in an agent cloud (a slow suite, a verify
-    run, a long build) need no go-ahead when you expect them to finish within 30 minutes;
-    ask first only for longer ones, and for runs on the owner's own machines.
+10. **Merge when the work is ready; don't ask** (2026-12-17). Check green with main merged in:
+    merge to main yourself, without asking the owner or waiting for a review. Going back is
+    cheap, and the owner tries things on main. Agent-cloud runs (slow suites, verify runs,
+    builds) expected under 30 minutes need no go-ahead; ask only for longer ones and for the
+    owner's own machines.
 
 ## Canonical spine (the one way to do X)
 
@@ -156,13 +149,12 @@ disjointness does NOT protect the commit phase.
    and report; do not resolve it.
 3. **Rebase before every push** (`git pull --rebase origin <main>`), then push. Where
    the main branch deploys, it is not a staging area.
-4. **Absolute paths in every brief.** Every shell call runs in a fresh shell whose
-   cwd is the session workspace, and file tools resolve relative paths against it —
-   so a writer told to work in a worktree edits the MAIN tree unless every path is
-   absolute.
+4. **Absolute paths in every brief.** Shells and file tools resolve relative paths
+   against the session workspace, so a writer told to work in a worktree edits the
+   MAIN tree unless every path is absolute.
 5. **Worktrees live INSIDE the repo** (`<repo>/worktrees/<slice>`, gitignored and
-   excluded from lint) — never in `/tmp`, whose behaviour depends on a sandbox mode
-   that is not yours to rely on.
+   excluded from lint) — never in `/tmp` (its behaviour depends on a sandbox mode
+   that is not yours).
 6. **A writer that cannot finish must COMMIT the coherent partial state on its
    branch and report BLOCKED.** Uncommitted work dies with the session.
 7. **Cadence contract.** Writers report on LANDING or BLOCKED, nothing in between.
@@ -196,17 +188,14 @@ it.
    dies does not kill what it started. The audit includes **browsers** (`chrome`,
    `chromium`, `headless_shell`, `playwright`), not only test runners.
 5. **Kill by PID captured in a SEPARATE call — never by a pattern in the same
-   shell.** A `for p in $(pgrep -f "<pattern>"); do kill $p; done` one-liner
-   SIGTERMed the shell running it **twice in one session**, and the `[x]` bracket
-   trick fails when the pattern is also literal text in that same argv. Capture
+   shell.** A `pgrep -f` kill loop SIGTERMed its own shell, twice. Capture
    (`pgrep -f '<pat>' > pids.txt`), then kill (`xargs -r kill < pids.txt`), then
    verify with a count that cannot self-match (`ps -eo comm= | grep -c '^chrome$'` —
    expect `0`).
-6. **A headless browser is a process TREE, and its kill belongs in a `trap`.** ONE
-   headless-Chrome run left **33 Chrome processes** alive — browser, zygote, GPU and
-   renderer children. Killing the launcher does not kill the tree, and a cleanup that
-   runs only on the happy path is skipped entirely when a page fails to render. Start
-   a browser in-turn, kill the tree before you report, on success and failure alike.
+6. **A headless browser is a process TREE, and its kill belongs in a `trap`.** One run
+   left 33 Chrome processes: killing the launcher does not kill the tree, and a
+   happy-path-only cleanup is skipped when a page fails. Kill the tree before you
+   report, on success and failure alike.
 7. **Nothing outlives the writer:** scratch harnesses live under its own worktree,
    never `/tmp`; every process it starts — a browser included — is foreground or
    killed before it reports.
