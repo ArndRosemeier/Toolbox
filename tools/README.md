@@ -37,7 +37,9 @@ every project this folder is ported to.
    early on and why. A tool that claims to prune but compares everything anyway is
    worse than useless.
 6. **Exit `0` on success.** Successfully finding lots of cruft is success. Non-zero
-   exit only for a real error (bad path, unreadable output, crash).
+   exit only for a real error (bad path, unreadable output, crash). The one exception is
+   `seams`, a guard for the type check: it judges only what the project itself listed in
+   `seams.json`, and exits `1` on a copy.
 7. **Deterministic ordering.** Two runs over the same tree produce byte-identical
    output, so reports diff cleanly. Any wall-clock or random stamp in the output
    must therefore be **opt-in and caller-supplied**, never a default — a
@@ -55,6 +57,7 @@ every project this folder is ported to.
 | --- | --- | --- |
 | `duplicate-candidates` | `npm run dup:candidates` | Function-like declarations that share an **exact, normalised or near-identical name** across different files — Type-4 clone candidates that `jscpd` cannot see. Writes `reports/duplicate-candidates.md`. |
 | `repeated-code` | `npm run repeated:code` | Copies the name-based finder cannot see: **function bodies that are near-identical under different names** (MinHash + LSH over the body's shape), and **inline idioms** pasted into several files, ranked by how specific their property and method names are. Writes `reports/repeated-code.md`. |
+| `seams` | `node tools/seams/check-seams.mjs` | Not a finder but a **guard**: fails when code the project keeps in one home (`seams.json`) is spelled out anywhere else. Runs with the type check. |
 | `socket-peers` | `npm run socket:peers` | **Both ends** of every loopback connection, attributed to the process that owns it — flagging one that holds many **client-end** sockets against few **server-end** ones (an accumulator holding sockets for clients that are gone). Linux `/proc` only. |
 
 ---

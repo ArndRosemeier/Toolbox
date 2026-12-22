@@ -51,6 +51,10 @@ row with structural enforcement so bypassing the seam is hard or impossible:
   rather than reaching past it into low-level primitives. Syntactic duplicate-code
   scans miss divergent re-implementations and omitted checks; the guard test closes
   that gap.
+- **Where no type can catch the copy, stop the build on it.** Arithmetic, constants and
+  calls into the platform (an easing curve, a hash, a thread) can be written again
+  anywhere. List those seams for a guard that runs with the compiler and names what to
+  use: `tools/seams` for TypeScript, a `build.rs` with `cargo::error=` for Rust.
 - **Keep a short Canonical Spine in `AGENTS.md`.** Mirror the ~5–12 highest-leverage
   cross-cutting seams in a compact routing table in `AGENTS.md`, while this index
   carries the full layer map, seams, gotchas and debt.
