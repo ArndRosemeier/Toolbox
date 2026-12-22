@@ -130,6 +130,10 @@ test('cross-tool: run and dispatch render the Claude Code files without frontmat
     assert.ok(agent.stdout.includes('You are a **WRITER**'), agent.stdout);
     assert.ok(agent.stdout.includes('# Task\n\nbrief text'), agent.stdout);
 
+    fs.writeFileSync(path.join(dir, '.claude', 'commands', 'echo.md'), 'All: $ARGUMENTS\nFirst: $1\nThird: $3\n');
+    const echo = run(dir, ['run', 'echo', 'fix $2 in $&', 'now']);
+    assert.equal(echo.stdout, 'All: fix $2 in $& now\nFirst: fix $2 in $&\nThird: $3\n');
+
     const missing = run(dir, ['run', 'no-such-command']);
     assert.equal(missing.status, 2);
     assert.ok(missing.stderr.includes('available:'), missing.stderr);
