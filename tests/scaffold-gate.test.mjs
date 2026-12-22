@@ -124,3 +124,29 @@ test('scaffold gate: a Claude Code run inherits the runtime session, not the DSH
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('scaffold gate: a run stopped after a passing cheap tier is not GREEN', () => {
+  const dir = tempRepo();
+  try {
+    // $PPID of the tier's shell is the gate itself.
+    const result = run(dir, { GATE_TESTS: '1', GATE_CHEAP_CMD: 'kill -TERM $PPID' });
+    assert.equal(result.status, 143, `${result.stdout}${result.stderr}`);
+    assert.ok(!result.stdout.includes('GREEN'), result.stdout);
+    const events = journal(dir);
+    assert.deepEqual(events.map((e) => e.exit), [143]);
+    assert.ok(!fs.existsSync(path.join(dir, '.gate-lock')), 'the trap must release the lock');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('scaffold gate: a DSH run without a session id still runs', () => {
+  const dir = tempRepo();
+  try {
+    const env = { GATE_TESTS: '0', COS_RUNTIME: 'dsh', COS_SESSION: '', DSH_SESSION_ID: undefined };
+    const result = run(dir, env);
+    assert.equal(result.status, 2, `${result.stdout}${result.stderr}`);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

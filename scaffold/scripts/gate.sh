@@ -69,7 +69,7 @@ if [ -n "${COS_SESSION:-}" ]; then
 elif [ "$RUNTIME" = "claude-code" ]; then
   SESSION="${CLAUDE_SESSION_ID:-}"
 elif [ "$RUNTIME" = "dsh" ]; then
-  SESSION="$DSH_SESSION_ID"
+  SESSION="${DSH_SESSION_ID:-}"
 else
   SESSION=""
 fi
@@ -120,12 +120,17 @@ release_lock() { if [ "$LOCKED" = "1" ]; then rm -rf "$LOCK_DIR"; fi; }
 
 on_exit() {
   local code=$?
-  trap - EXIT INT TERM
+  trap - EXIT
+  trap '' INT TERM
   release_lock
   journal_write "$code"
   exit "$code"
 }
-trap on_exit EXIT INT TERM
+trap on_exit EXIT
+# A stopped run is no result. Without a code of its own it would leave with the status of
+# whatever had just ended: 0, GREEN, when the cheap tier had passed and the suite never ran.
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 write_owner() {
   printf 'pid=%s\nstarted=%s\ntier=%s\nrepo=%s\n' \

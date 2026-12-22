@@ -11,14 +11,26 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 export function gh(path) {
-  const out = execFileSync('gh', ['api', path], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const out = execFileSync('gh', ['api', path], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
   return JSON.parse(out);
+}
+
+/** Every entry of a list GitHub hands out 100 at a time (`path` without `per_page` and `page`). */
+export function ghAll(path, get = gh) {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const some = get(`${path}${path.includes('?') ? '&' : '?'}per_page=100&page=${page}`);
+    out.push(...some);
+    if (some.length < 100) return out;
+  }
 }
 
 /** A file on the default branch, or null when it does not exist (404). Other errors throw. */
 export function fileOrNull(repo, path, ref) {
   try {
     const f = gh(`repos/${repo}/contents/${path}?ref=${ref}`);
+    // Past 1 MB GitHub leaves the text out and says so here.
+    if (f.encoding !== 'base64') throw new Error(`${repo}/${path} is too large to read this way (${f.size} bytes)`);
     return Buffer.from(f.content, 'base64').toString('utf8');
   } catch (e) {
     if (String(e.stderr || e.message).includes('404')) return null;
@@ -122,13 +134,13 @@ export function collect(repo, { name, days = 7 } = {}) {
   if (!version) { const pkg = fileOrNull(repo, 'package.json', ref); version = pkg ? JSON.parse(pkg).version : null; }
   if (!version) version = latestRelease(repo);
   const since = new Date(Date.now() - days * 864e5).toISOString();
-  const commits = firstParent(gh(`repos/${repo}/commits?sha=${ref}&since=${since}&per_page=100`));
+  const commits = firstParent(ghAll(`repos/${repo}/commits?sha=${ref}&since=${since}`));
   // The timeline needs every merge's time (unix seconds); titles only for the newest ten (keeps the document small).
   const merges = commits.slice(0, 10).map((c) => ({ at: c.commit.committer.date, title: commitTitle(c.commit.message) }));
   const mergeTimes = commits.map((c) => Math.round(Date.parse(c.commit.committer.date) / 1000));
   const last = commits[0] || gh(`repos/${repo}/commits?sha=${ref}&per_page=1`)[0];
   const runs = gh(`repos/${repo}/actions/runs?branch=${ref}&per_page=20`).workflow_runs;
-  const prs = gh(`repos/${repo}/pulls?state=open&per_page=100`);
+  const prs = ghAll(`repos/${repo}/pulls?state=open`);
   return {
     path: `projects/${id}`,
     data: {

@@ -1,7 +1,7 @@
 // The development overview's collector: the pure parts (no network).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseChangelog, plain, checkStatus, ciSummary, firstParent, commitTitle } from '../dev-overview/collect.mjs';
+import { parseChangelog, plain, checkStatus, ciSummary, firstParent, commitTitle, ghAll } from '../dev-overview/collect.mjs';
 
 test('dev-overview: changelog headings and first bullets', () => {
   const md = '# Changelog\n\nintro\n\n## 0.196 (2026-12-10)\n- **A top bar** for every window.\n- second\n\n## 0.195 (2026-12-09)\n- Rifts\n\n## 0.194 - 2026-12-08\n* Augments\n\n## 0.193\n- old\n';
@@ -41,4 +41,11 @@ test('dev-overview: main history follows first parents; merge commits show the P
   assert.deepEqual(firstParent([c('m', 'a', 'b'), c('b', 'a'), c('a', 'z')]).map((x) => x.sha), ['m', 'a']);
   assert.equal(commitTitle('Merge pull request #3 from me/branch\n\nRust client: boxed transports'), 'Rust client: boxed transports');
   assert.equal(commitTitle('0.196: top bar (#142)\n\nbody'), '0.196: top bar (#142)');
+});
+
+test('dev-overview: a list longer than one page comes whole', () => {
+  const asked = [];
+  const get = (p) => { asked.push(p); return Array.from({ length: asked.length < 3 ? 100 : 7 }, (_, i) => i); };
+  assert.equal(ghAll('repos/a/b/commits?sha=main', get).length, 207);
+  assert.deepEqual(asked.slice(-1), ['repos/a/b/commits?sha=main&per_page=100&page=3']);
 });
