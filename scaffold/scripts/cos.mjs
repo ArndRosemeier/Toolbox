@@ -89,11 +89,9 @@ function fail(message, code = 2) {
 }
 
 function render(body, args) {
-  let out = body.replaceAll('$ARGUMENTS', args.join(' '));
-  args.forEach((value, index) => {
-    out = out.replaceAll(`$${index + 1}`, value);
-  });
-  return out;
+  // In one pass, so that a `$1` or a `$&` inside an argument stays what was typed.
+  return body.replace(/\$(ARGUMENTS|\d+)/g, (hole, name) =>
+    (name === 'ARGUMENTS' ? args.join(' ') : args[Number(name) - 1] ?? hole));
 }
 
 function runtime() {
@@ -116,7 +114,8 @@ function runtime() {
 
 function isAlive(pid) {
   if (!pid) return false;
-  try { process.kill(pid, 0); return true; } catch { return false; }
+  // EPERM: it runs, as another user.
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
 function lockState() {
