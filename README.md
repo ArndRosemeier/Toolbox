@@ -22,6 +22,10 @@ tools/                          the portable toolbox — this is the unit you co
     README.md
     find-duplicate-candidates.mjs
     find-duplicate-candidates.test.mjs
+  seams/                        a second copy of what has one home fails the type check
+    README.md
+    check-seams.mjs
+    check-seams.test.mjs
   socket-peers/                 both ends of every connection, attributed (Linux /proc)
     README.md
     find-socket-peers.mjs
@@ -67,6 +71,7 @@ Cross-project notes and decisions worth carrying between projects live in `docs/
 | Tool | Command | What it finds |
 | --- | --- | --- |
 | `duplicate-candidates` | `node tools/duplicate-candidates/find-duplicate-candidates.mjs --src <dir>` | Function-like declarations sharing an **exact, normalised or near-identical name** across different files — Type-4 clone candidates that `jscpd` (token-based) is structurally blind to. Writes `reports/duplicate-candidates.md`. |
+| `seams` | `node tools/seams/check-seams.mjs` | Not a finder but a **guard**: fails when code the project keeps in one home (`seams.json`) is spelled out anywhere else. Runs with the type check. |
 | `socket-peers` | `npm run socket:peers` | **Both ends** of every loopback connection, attributed to its owning process — flagging a process that holds many **client-end** sockets against few **server-end** ones. Linux `/proc` only; read-only. |
 
 ---
