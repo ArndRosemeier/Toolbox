@@ -210,6 +210,18 @@ test('cross-tool: the worktree guard denies outside, allows inside, and spares t
     });
     assert.equal(inside.stdout.trim(), '');
 
+    // The same worktree by another name, for a file that is still to be written.
+    const link = `${wt}-link`;
+    fs.symlinkSync(wt, link);
+    const linked = runHook(dir, 'pre-tool-use', {
+      tool_name: 'Write',
+      tool_input: { file_path: path.join(link, 'new', 'file.ts') },
+      cwd: dir,
+      session_id: 'child',
+    });
+    fs.rmSync(link);
+    assert.equal(linked.stdout.trim(), '', 'a link into the worktree is inside it');
+
     fs.writeFileSync(path.join(dir, '.cos', 'root-session'), 'root\n');
     const root = runHook(dir, 'pre-tool-use', {
       tool_name: 'Write',

@@ -54,8 +54,12 @@ function readLines(file) {
   }
 }
 
+/** Where `p` really is. A file still to be written is judged by the folder it goes into. */
 function real(p) {
-  try { return fs.realpathSync(p); } catch { return path.resolve(p); }
+  try { return fs.realpathSync(p); } catch { /* not there yet */ }
+  const full = path.resolve(p);
+  const up = path.dirname(full);
+  return up === full ? full : path.join(real(up), path.basename(full));
 }
 
 function inside(target, root) {
