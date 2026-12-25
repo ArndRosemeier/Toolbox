@@ -69,7 +69,8 @@ This project is worked from **two harnesses**. The contract is
    shader modules; a slow check fails on a shader outside the set or built twice. A new shader is
    the owner's decision, recorded in the ledger with its measurement.
 
-7. **Never design a 3D scene without a reference** (3D projects). First, before
+7. **Never design a 3D scene without a reference** (3D projects). On Engine, read its
+   `docs/WHAT_ENGINE_CAN_DO.md` first: the level to aim for, what it costs. Then, before
    any blockout or rendering code, have an image model draw a few concept views from the description
    alone and write down what they teach about composition. They are inspiration, not a target:
    a paint-over keeps your layout, so only these can show the layout is dull. Then block the scene out, screenshot
@@ -79,9 +80,8 @@ This project is worked from **two harnesses**. The contract is
    random player cameras) as well as the hero shot.
    Almost nothing is smooth (Arnd, 2026-12-11): rock, earth, walls, floors, wood, bark, cloth and
    metal show chips, cracks, grain, wear, stains and clutter at every scale. Smooth is a deliberate exception (polished stone, glass, still water, magic).
-   When a shot looks clean beside its reference, the missing detail is the work list: relief in the
-   shape, textures with normal maps, dressing placed by rules. A reference holds many times the
-   detail of a first pass: count it, close the gap.
+   When a shot looks clean beside its reference, the missing detail is the work list: relief,
+   textures with normal maps, dressing placed by rules. Count it, close the gap.
 
 8. **Tests run where the work is done, not on GitHub** (2026-12-17). One check command (e.g.
    `tools/check.py`: format, lints, fast tests) is green before every merge to main; workflows
