@@ -84,18 +84,18 @@ This project is worked from **two harnesses**. The contract is
    textures with normal maps, dressing placed by rules. Count it, close the gap.
 
 8. **Tests run where the work is done, not on GitHub** (2026-12-17). One check command (e.g.
-   `tools/check.py`: format, lints, fast tests) is green before every merge to main; workflows
+   `tools/check.py`: format, lints, fast tests) runs on main after every merge; workflows
    only deploy, release or run by hand. Fast tests: 2 minutes in all; slow tests in their own
    suite, by hand (see rule 10). Never raise a budget to fit a test.
 
 9. **After each merge, refresh the development overview** (owners who keep one): Toolbox
    `dev-overview/README.md`.
 
-10. **Merge when the work is ready; don't ask** (2026-12-17). Check green with main merged in:
-    merge to main yourself, without asking the owner or waiting for a review. Going back is
-    cheap, and the owner tries things on main. Agent-cloud runs (slow suites, verify runs,
-    builds) expected under 30 minutes need no go-ahead; ask only for longer ones and for the
-    owner's own machines.
+10. **Merge first, check afterwards; don't ask** (2026-12-29). Once it compiles with main merged
+    in, merge to main yourself, then check it there. Red: fix it or take it back.
+    An owner who plays main gets the last version that passed (Solvane's `tools/merge.py`).
+    Agent-cloud runs expected under 30 minutes need no go-ahead; ask only for longer ones and
+    for the owner's own machines.
 
 ## Canonical spine (the one way to do X)
 
